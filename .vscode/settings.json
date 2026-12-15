@@ -1,0 +1,11 @@
+{
+    // Demo configuration
+    "amiga.originalName": "TYO-MightyCopperlist-1987",
+    "amiga.refinedName": "TYO-MightyCopperlist-2026",
+    // Project directories
+    "amiga.originalDir": "original",
+    "amiga.sourceDir": "src",
+    "amiga.buildDir": "build",
+    // Assembly configuration
+    "amiga.entryFile": "main.s",
+}

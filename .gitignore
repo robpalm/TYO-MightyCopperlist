@@ -1,0 +1,18 @@
+# macOS metadata
+.DS_Store
+._*
+__MACOSX/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Generated build outputs
+/build/
+*.o
+
+# Optional local emulator workspace
+/uae/
+
+# ROM files
+*.rom
