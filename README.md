@@ -1,65 +1,89 @@
-# The Mighty Copperlist – 1987–2026
+# The Mighty Copperlist
 
-**Mr Magoo (later Fenzie) / The Young Ones · Amiga · Motorola 68000**
+**The Young Ones · Stockholm, 21 September 1987 · Amiga OCS / Motorola 68000**
 
-A preserved Amiga demo from 1987, reconstructed from its original executable and adapted in 2026. The original bitmap carries the date Stockholm, 21 September 1987. The adapted artwork carries the additional date Refined, 29 November 2026.
+A full-screen Copper effect by Mr Magoo, later known as Fenzie. Restored and adapted from the original executable in 2026.
 
-![Original bitmap](assets/preview/bitmap-1987.png)
+![The Young Ones title over the moving Copper colours](assets/preview/refined-screenshot.png)
 
-*Original bitmap preview, not a screenshot of the animated demo.*
+*Refined running in Copperline 1.4.0, A500 / Kickstart 1.3, PAL. The capture shows the 2026 artwork.*
 
-## Preservation and restoration
+## Historical Background
 
-The original executable is retained unchanged in `original/`. The archival assembly in `analysis/` is a manual reconstruction, not the historical source. A previously rebuilt executable from the supplied project was verified against the original: **57,748 identical HUNK_CODE bytes, 46 matching relocation entries, and matching allocation size**. The verifier compares executable content, not linker metadata or debug information.
+The original title screen dates the demo to Stockholm, 21 September 1987. [Demozoo](https://demozoo.org/productions/208800/) records the same date, and [Janeway](https://janeway.exotica.org.uk/author.php?id=5437) places the release in September 1987. The executable was recovered from menu entry 7 of Vortex 42's *Swedish Demos* compilation. That is the preservation source, not a claim that Vortex 42 made the demo or that the compilation marks its original release.
 
-The 2026 adaptation replaces the original fixed `$2230` Copper pointer with the `gb_LOFlist` field of an opened graphics.library (offset 50). This is an internal structure detail, not a public API. The adaptation checks allocation failures, frees matching allocation sizes, restores the old Copper pointer on exit and waits for two frame boundaries before freeing DMA buffers. The author subsequently corrected the motion and confirmed it works. The current source initializes the horizontal countdown to `$10`, then `$14` for subsequent legs; vertical legs last `$3C` updates with a step of two raster lines. These are the current source values, not the outdated values in the former README.
+## The Original Production
 
-The 2026 bitmap and audio are intentional refinements; the original versions remain available separately. The repository reorganization preserves the actual assembly statements and data in their original order, with no new animation or memory-management changes.
+A large, moving TYO shape is drawn in rainbow bands behind a still title graphic. A looping sample accompanies the effect. The picture greets “all Amiga freaks” and identifies both The Young Ones and Mr Magoo. The Refined edition keeps the effect but intentionally uses updated artwork and a different audio asset.
 
-## Technical architecture
+| Version | Where |
+|---|---|
+| Original | [Unchanged 1987 executable](original/TYO-MightyCopperlist-1987) |
+| Refined | [Maintained assembly entry point](src/main.s), built as `build/TYO-MightyCopperlist-2026` |
 
-The CPU builds a Copper program in dynamically allocated Chip RAM. Four horizontal raster profiles, each repeated over 24 lines, describe intervals in which the Copper changes COLOR00. The main loop adjusts the WAIT coordinates of 720 WAIT/MOVE blocks to animate the shape. COLOR01 is changed separately by the CPU using a palette table. The bitmap uses two 320 × 170 bitplanes, with a plane stride of 6,800 bytes. The original bitmap copy is 13,280 bytes into a cleared 13,600-byte allocation; this behavior is preserved.
+## Original Credits
 
-Paula channels 0 and 1 play the same signed 8-bit sample, starting after its four-byte header. The period is `$166`, the DMA length `$5430` words and the volume `$40`. The supplied WAV previews use 9,908 Hz. No blitter is required for these CPU-side copies or the Copper animation.
+- **Code and graphics:** Mr Magoo (Robert Palmqvist, later Fenzie), The Young Ones. The title bitmap credits Mr Magoo; Demozoo lists code and graphics.
+- **Audio:** The original PCM sample is preserved; no verified attribution is recorded here.
+
+## Original Scrolltext
+
+There is no separate scroller in the recovered production. The greeting, title, credit and date are part of the [original title bitmap](assets/preview/bitmap-1987.png), not text encoded for a scroll routine.
+
+## Technical Overview
+
+The CPU builds a Copper program in Chip RAM. Four horizontal profiles, each repeated over 24 lines, describe where the Copper changes `COLOR00` as the raster advances. The animation updates the coordinates of 720 WAIT/MOVE blocks. The CPU changes `COLOR01` separately from a palette table. No Blitter is required for the asset copies or the Copper animation.
+
+The bitmap uses two 320 × 170 bitplanes, with a 6,800-byte plane stride. The original copies 13,280 bytes into a cleared 13,600-byte buffer; Refined retains that behavior. Paula channels 0 and 1 play the same signed 8-bit PCM data after a four-byte header, using period `$166`, length `$5430` words and volume `$40`.
 
 | Dynamic Chip RAM allocation | Bytes |
 |---|---:|
-| Copper buffer | 10,000 |
-| Audio buffer | 43,112 |
-| Bitmap buffer | 13,600 |
-| Total | 66,712 |
+| Copper list | 10,000 |
+| Audio | 43,112 |
+| Bitmap | 13,600 |
+| **Total** | **66,712** |
 
-The executable retains its single CODE hunk; the CPU copies the embedded assets into Chip RAM before DMA starts. This avoids requiring the source assets themselves to be loaded in Chip RAM. The demo uses direct hardware access and Forbid/Permit; full compatibility with other OS versions and concurrent audio software is not established.
+The executable retains a single CODE hunk. Only the buffers used by the custom chips must be in Chip RAM; the CPU copies the embedded assets to those buffers before starting DMA.
 
-![2026 bitmap](assets/preview/bitmap-2026.png)
+## Restoration Journey
 
-## Project layout
+1. Recover and preserve the executable from the compilation. Reconstruct the fixed historical behavior in [archival assembly](analysis/main-1987.asm); this is not the 1987 source code.
+2. Replace the original fixed `$2230` Copper-list address with the `gb_LOFlist` field of a dynamically opened `graphics.library`. The library is opened normally; field offset 50 relies on the structure layout, not a dedicated API.
+3. Check allocation failures, free each allocation at its matching size and restore the old Copper pointer at exit. Refined waits two frame boundaries before freeing its DMA buffers.
+4. Retain the recovered Copper effect and incorporate the author's motion corrections. The current source uses a horizontal countdown of `$10` initially and `$14` thereafter, and vertical legs of `$3C` updates with a two-line step. The changed artwork and audio remain separate from the original assets.
 
-```text
-original/    Unchanged original executable
-analysis/    Archival reconstruction
-assets/      Original and refined binary graphics/audio
-  preview/     PNG bitmap previews and WAV audio previews
-src/         Maintained 2026 source, split by purpose
-  main.s       Entry assembly and include order
-  demo.s       Initialization and main animation loop
-  system.s     Exit and allocation failure paths
-  copper.s     Shape construction and raster helpers
-  variables.s Runtime state
-  tables.s     Raster profiles and palette
-  assets.s     Embedded 2026 resources
-tools/       HUNK verification
-.vscode/     Build tasks and emulator launch configurations
-build/       Generated locally; ignored by Git
-```
+The archival comparison provides a reference point, not a requirement for building Refined.
 
-## Build and run
+## Recovered Assets
 
-### Requirements
+| Resource | Original | Refined |
+|---|---|---|
+| Title bitmap | [1987 PNG](assets/preview/bitmap-1987.png) | [2026 PNG](assets/preview/bitmap-2026.png) |
+| PCM sample | [1987 WAV](assets/preview/audio-1987.wav) | [2026 WAV](assets/preview/audio-2026.wav) |
 
-Install vasm (`vasmm68k_mot`) and vlink and make them available on PATH. VS Code, FS-UAE and Copperline are optional for building, but useful for running and debugging. Copperline's `copperline-ctl` is needed for ADF generation. Use legally obtained Kickstart images; no ROMs or emulator binaries are supplied.
+The PNGs decode the planar bitmaps and are not captures of the moving Copper effect. The WAV previews use 9,908 Hz. The actual build inputs are the `.bin` files in [assets/](assets/).
 
-From the repository root:
+## Project Structure
+
+| Location | Purpose |
+|---|---|
+| [original/](original/) | Unmodified 1987 executable |
+| [analysis/](analysis/) | Archival reconstruction |
+| [src/](src/) | Maintained Refined assembly, split into demo, Copper, system and asset code |
+| [assets/](assets/) | Original and Refined bitmap and PCM data, with PNG/WAV previews |
+| [tools/](tools/) | HUNK verification |
+| [.vscode/](.vscode/) | Shared build, ADF and emulator configurations |
+| `build/` | Generated output, ignored by Git |
+
+## Build & Run
+
+Install vasm (`vasmm68k_mot`) and vlink on PATH. For emulation, point VS Code user settings `amiga.baseDir`, `amiga.copperlineBin`, `amiga.copperlineCtl` and the relevant `amiga.kickstart*` settings at your local setup. The FS-UAE presets additionally use `amiga.fsUaeBin`; A1000 presets may require `amiga.bootstrapRom` and `amiga.kickstartDisk1.2`. Other than `amiga.baseDir`, the configured paths are relative to that base directory. Use legally obtained firmware; no ROMs or emulator binaries are supplied. The debugger requires the Amiga Assembly extension.
+
+- **Cmd+Shift+B** builds Refined from `src/` and `assets/`, without the original executable or private template.
+- In VS Code, choose **Copperline / Refined / A500 / KS1.3** to run directly. **Amiga: ADF Refined** builds a bootable disk for the disk-launch profiles. For the A1000 Copperline profile, boot Kickstart from its disk and then swap to the demo ADF.
+- **Left click** to exit Refined.
+
+From the repository root, the equivalent build is:
 
 ```sh
 mkdir -p build
@@ -67,74 +91,27 @@ vasmm68k_mot -m68000 -Fhunk -linedebug -no-opt -o build/TYO-MightyCopperlist-202
 vlink -bamigahunk -Bstatic -kick1 -o build/TYO-MightyCopperlist-2026 build/TYO-MightyCopperlist-2026.o
 ```
 
-### Shared VS Code configuration
+The local vlink build warns that it does not recognize `-kick1`; its output nevertheless ran on the Kickstart 1.3 configuration below.
 
-The project uses the same tasks and launch configurations as TYO-Arvika-Demo2. Project-specific settings are stored in `.vscode/settings.json`:
+## Compatibility & Validation
 
-```jsonc
-{
-    "amiga.originalName": "TYO-MightyCopperlist-1987",
-    "amiga.refinedName": "TYO-MightyCopperlist-2026",
-    "amiga.originalDir": "original",
-    "amiga.sourceDir": "src",
-    "amiga.buildDir": "build",
-    "amiga.entryFile": "main.s"
-}
-```
-
-Configure the machine-specific paths in VS Code **user** settings. For example (adapt the paths and ROM filenames to your installation):
-
-```jsonc
-{
-    "amiga.baseDir": "/Users/yourname/Developer/amiga",
-    "amiga.copperlineBin": "emulators/Copperline.app/Contents/MacOS/copperline",
-    "amiga.copperlineCtl": "emulators/Copperline.app/Contents/MacOS/copperline-ctl",
-    "amiga.fsUaeBin": "emulators/FS-UAE.app/Contents/MacOS/fs-uae",
-    "amiga.bootstrapRom": "firmwares/amiga-boot-a1000.rom",
-    "amiga.kickstart1.2": "firmwares/kick33180.A500",
-    "amiga.kickstart1.3": "firmwares/kick34005.A500",
-    "amiga.kickstartDisk1.2": "firmwares/kickdisks/kickstart-1.2.adf"
-}
-```
-
-All paths above except `amiga.baseDir` are relative to that base directory. Install the Amiga Assembly extension (`prb28.amiga-assembly`) for the debug launch.
-
-### Build tasks
-
-| Task | Purpose |
+| Configuration | Observed result |
 |---|---|
-| Amiga: Prepare | Create the build directory |
-| Amiga: Assemble | Assemble the refined source |
-| Amiga: Build | Assemble and link (default build, Cmd+Shift+B on macOS) |
-| Amiga: Clean | Remove the refined executable and object file |
-| Amiga: ADF Original | Create a bootable ADF from the original executable |
-| Amiga: ADF Refined | Build and create a bootable ADF from the refined executable |
+| Copperline 1.4.0, A500 / Kickstart 1.3, PAL, Refined direct launch | Fresh build launched, title and Copper colours visible; left click returned DOS code 0 |
+| Historical assembly, vasm + HUNK verifier | 57,748 identical code/data bytes, 46 matching relocations and matching allocation size |
+| Other profiles | Presets exist; ADF, A1000, integrated debugger, newer Kickstart versions and real hardware were not re-tested for this documentation pass |
 
-### Launch configurations
+The demo is a classic direct-hardware program that uses Forbid/Permit. Compatibility with concurrent sound applications is not established.
 
-| Emulator | Version | Machine | Launch method |
-|---|---|---|---|
-| FS-UAE | Original | A1000 / KS1.2 | Executable as virtual floppy |
-| FS-UAE | Refined | A1000 / KS1.2 | Executable as virtual floppy |
-| FS-UAE | Refined | A500 / KS1.3 | Executable as virtual floppy |
-| Copperline | Original | A1000 / KS1.2 | Bootable ADF |
-| Copperline | Refined | A1000 / KS1.2 | Bootable ADF |
-| Copperline | Refined | A500 / KS1.3 | Direct `--run` |
-| Copperline | Refined | A500 / KS1.3 | Bootable ADF |
-| Copperline | Refined | A500 / KS1.3 | Amiga Assembly debugger |
+## Preservation & Checksums
 
-For Copperline A1000 launches, boot Kickstart from its disk and then switch to the generated demo disk. Press the left mouse button to exit the refined demo.
+The 57,984-byte Original is preserved unchanged. SHA-256:
 
-The author has confirmed that the shared VS Code setup works with the refined demo. The original targets, individual debug configurations and renamed outputs have not all been independently retested in this cleanup.
+```text
+0ddd249164ec6ba04849a2ca0d5c84c0e24ce88d623f5204fe82a8d2b7a9f176
+```
 
-### Asset previews
-
-The `.bin` files in `assets/` are the actual embedded resources. The PNG and WAV files under `assets/preview/` are for browsing and listening, not build dependencies:
-
-- [Original audio (1987)](assets/preview/audio-1987.wav)
-- [Refined audio (2026)](assets/preview/audio-2026.wav)
-
-## Verify the archival reconstruction
+The optional archival check compares executable content, allocation size and relocation records, rather than linker metadata or debug information:
 
 ```sh
 mkdir -p build
@@ -142,12 +119,10 @@ vasmm68k_mot -m68000 -Fhunkexe -no-opt -o build/TYO-MightyCopperlist-1987 analys
 python3 tools/verify_hunk.py original/TYO-MightyCopperlist-1987 build/TYO-MightyCopperlist-1987
 ```
 
-Original SHA-256:
+## Acknowledgements & References
 
-```text
-0ddd249164ec6ba04849a2ca0d5c84c0e24ce88d623f5204fe82a8d2b7a9f176
-```
+- Restoration and 2026 refinements by Fenzie, with assistance from ChatGPT.
+- [Demozoo production entry](https://demozoo.org/productions/208800/) and [Janeway's The Young Ones archive](https://janeway.exotica.org.uk/author.php?id=5437).
+- [Copperline](https://copperline.dev/), [FS-UAE](https://fs-uae.net/), [vasm](https://sun.hasenbraten.de/vasm/), [vlink](https://sun.hasenbraten.de/vlink/) and [Amiga Assembly for VS Code](https://github.com/prb28/vscode-amiga-assembly).
 
-## Credits and distribution
-
-Original demo: Robert Palmqvist, then known as Mr Magoo / The Young Ones, 1987. Mr Magoo was his first, briefly used handle in TYO, before Fenzie (later DefJam). Reconstruction, restoration and refinements: Fenzie, 2026, with assistance from ChatGPT. No license is asserted for third-party audio or other material; confirm redistribution rights before publishing. The repository intentionally excludes the original compilation disk, ROMs, emulator binaries and generated build output.
+No new licence is asserted for historical material. The original compilation disk, ROMs, emulator binaries and generated builds are not part of this repository.
