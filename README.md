@@ -88,8 +88,10 @@ From the repository root, the equivalent build is:
 ```sh
 mkdir -p build
 vasmm68k_mot -m68000 -Fhunk -linedebug -no-opt -o build/TYO-MightyCopperlist-2026.o src/main.s
-vlink -bamigahunk -Bstatic -kick1 -o build/TYO-MightyCopperlist-2026 build/TYO-MightyCopperlist-2026.o
+vlink -bamigahunk -Bstatic -Z -kick1 -o build/TYO-MightyCopperlist-2026 build/TYO-MightyCopperlist-2026.o
 ```
+
+The `-Z` linker option retains all initialized zero bytes at the end of the CODE hunk. Without it, vlink omits 2,004 bytes from the tail of the bitmap; when AmigaDOS loads the demo into previously used memory, those bytes are not guaranteed to be zero. The bitmap copy would then pick up unrelated data in the second plane, corrupting the lower part of the title including its Stockholm/date line. The original bitmap and copy length are unchanged.
 
 The local vlink build warns that it does not recognize `-kick1`; its output nevertheless ran on the Kickstart 1.3 configuration below.
 
@@ -102,6 +104,8 @@ The local vlink build warns that it does not recognize `-kick1`; its output neve
 | Other profiles | Presets exist; ADF, A1000, integrated debugger, newer Kickstart versions and real hardware were not re-tested for this documentation pass |
 
 The demo is a classic direct-hardware program that uses Forbid/Permit. Compatibility with concurrent sound applications is not established.
+
+Run `python3 -B -m unittest discover -s tests` to verify the VS Code build retains the complete bitmap in the executable.
 
 ## Preservation & Checksums
 

@@ -53,6 +53,7 @@
       "args": [
         "-bamigahunk",
         "-Bstatic",
+        "-Z",
         "-kick1",
         "-o",
         "${config:amiga.buildDir}/${config:amiga.refinedName}",
