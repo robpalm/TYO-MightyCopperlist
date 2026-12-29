@@ -2,7 +2,7 @@
 
 **The Young Ones · Stockholm, 21 September 1987 · Amiga OCS / Motorola 68000**
 
-A full-screen Copper effect by Mr Magoo, later known as Fenzie. Restored and adapted from the original executable in 2026.
+I made this full-screen Copper effect as Mr Magoo, my first handle in The Young Ones, before switching to Fenzie. In 2026 I restored and adapted it from the original executable.
 
 ![The Young Ones title over the moving Copper colours](assets/preview/refined-screenshot.png)
 
@@ -20,11 +20,6 @@ A large, moving TYO shape is drawn in rainbow bands behind a still title graphic
 |---|---|
 | Original | [Unchanged 1987 executable](original/TYO-MightyCopperlist-1987) |
 | Refined | [Maintained assembly entry point](src/main.s), built as `build/TYO-MightyCopperlist-2026` |
-
-## Original Credits
-
-- **Code and graphics:** Mr Magoo (Robert Palmqvist, later Fenzie), The Young Ones. The title bitmap credits Mr Magoo; Demozoo lists code and graphics.
-- **Audio:** The original PCM sample is preserved; no verified attribution is recorded here.
 
 ## Original Scrolltext
 
@@ -50,7 +45,7 @@ The executable retains a single CODE hunk. Only the buffers used by the custom c
 1. Recover and preserve the executable from the compilation. Reconstruct the fixed historical behavior in [archival assembly](analysis/main-1987.asm); this is not the 1987 source code.
 2. Replace the original fixed `$2230` Copper-list address with the `gb_LOFlist` field of a dynamically opened `graphics.library`. The library is opened normally; field offset 50 relies on the structure layout, not a dedicated API.
 3. Check allocation failures, free each allocation at its matching size and restore the old Copper pointer at exit. Refined waits two frame boundaries before freeing its DMA buffers.
-4. Retain the recovered Copper effect and incorporate the author's motion corrections. The current source uses a horizontal countdown of `$10` initially and `$14` thereafter, and vertical legs of `$3C` updates with a two-line step. The changed artwork and audio remain separate from the original assets.
+4. Retain the recovered Copper effect and incorporate my motion corrections. The current source uses a horizontal countdown of `$10` initially and `$14` thereafter, and vertical legs of `$3C` updates with a two-line step. The changed artwork and audio remain separate from the original assets.
 
 The archival comparison provides a reference point, not a requirement for building Refined.
 
@@ -80,7 +75,7 @@ The PNGs decode the planar bitmaps and are not captures of the moving Copper eff
 Install vasm (`vasmm68k_mot`) and vlink on PATH. For emulation, point VS Code user settings `amiga.baseDir`, `amiga.copperlineBin`, `amiga.copperlineCtl` and the relevant `amiga.kickstart*` settings at your local setup. The FS-UAE presets additionally use `amiga.fsUaeBin`; A1000 presets may require `amiga.bootstrapRom` and `amiga.kickstartDisk1.2`. Other than `amiga.baseDir`, the configured paths are relative to that base directory. Use legally obtained firmware; no ROMs or emulator binaries are supplied. The debugger requires the Amiga Assembly extension.
 
 - **Cmd+Shift+B** builds Refined from `src/` and `assets/`, without the original executable or private template.
-- In VS Code, choose **Copperline / Refined / A500 / KS1.3** to run directly. **Amiga: ADF Refined** builds a bootable disk for the disk-launch profiles. For the A1000 Copperline profile, boot Kickstart from its disk and then swap to the demo ADF.
+- In VS Code, choose **CL 1.3** to run directly. **Amiga: ADF Refined** builds a bootable disk for the disk-launch profiles. To run the historical A1000 Copperline compatibility profile manually, boot Kickstart from its disk and then swap to the demo ADF.
 - **Left click** to exit Refined.
 
 From the repository root, the equivalent build is:
@@ -125,8 +120,13 @@ python3 tools/verify_hunk.py original/TYO-MightyCopperlist-1987 build/TYO-Mighty
 
 ## Acknowledgements & References
 
-- Restoration and 2026 refinements by Fenzie, with assistance from ChatGPT.
+- I restored and refined the demo in 2026, with assistance from ChatGPT.
 - [Demozoo production entry](https://demozoo.org/productions/208800/) and [Janeway's The Young Ones archive](https://janeway.exotica.org.uk/author.php?id=5437).
 - [Copperline](https://copperline.dev/), [FS-UAE](https://fs-uae.net/), [vasm](https://sun.hasenbraten.de/vasm/), [vlink](https://sun.hasenbraten.de/vlink/) and [Amiga Assembly for VS Code](https://github.com/prb28/vscode-amiga-assembly).
 
 No new licence is asserted for historical material. The original compilation disk, ROMs, emulator binaries and generated builds are not part of this repository.
+
+## Original Credits
+
+- **Code and graphics:** Mr Magoo / Fenzie (Robert Palmqvist), The Young Ones. The title bitmap credits Mr Magoo; Demozoo lists code and graphics.
+- **Audio:** The original PCM sample is preserved; no verified attribution is recorded here.
